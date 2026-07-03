@@ -114,7 +114,15 @@ public class ProductsViewModel : ViewModelBase
 
     private static bool ShowDialog(ProductEditViewModel vm)
     {
-        var win = new ProductEditWindow { DataContext = vm, Owner = System.Windows.Application.Current.MainWindow };
+        var win = new ProductEditWindow { DataContext = vm };
+
+        // Sahip pencereyi güvenli seç: açık olan ana kabuk penceresi (kendisi olmasın).
+        var owner = System.Windows.Application.Current.Windows
+            .OfType<StockFlow.Desktop.MainWindow>()
+            .FirstOrDefault();
+        if (owner is not null && !ReferenceEquals(owner, win))
+            win.Owner = owner;
+
         return win.ShowDialog() == true;
     }
 

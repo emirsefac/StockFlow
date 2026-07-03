@@ -28,6 +28,8 @@ public partial class LoginWindow : Window
     private void OnLoginSucceeded()
     {
         var main = App.Services.GetRequiredService<MainWindow>();
+        // Ana kabuğu uygulamanın ana penceresi yap (diyalogların doğru sahiplenmesi için).
+        System.Windows.Application.Current.MainWindow = main;
         main.Show();
         _vm.LoginSucceeded -= OnLoginSucceeded;
         Close();
