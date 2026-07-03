@@ -16,6 +16,15 @@ public partial class LoginWindow : Window
         _vm.LoginSucceeded += OnLoginSucceeded;
     }
 
+    private void Login_Click(object sender, RoutedEventArgs e)
+    {
+        // PasswordBox.Password bir dependency property olmadığı için XAML'de bağlanamaz;
+        // şifreyi burada, tıklama anında doğrudan okuyup komuta veriyoruz.
+        var password = PasswordBox.Password;
+        if (_vm.LoginCommand.CanExecute(password))
+            _vm.LoginCommand.Execute(password);
+    }
+
     private void OnLoginSucceeded()
     {
         var main = App.Services.GetRequiredService<MainWindow>();

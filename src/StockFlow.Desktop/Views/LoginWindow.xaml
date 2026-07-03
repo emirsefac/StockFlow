@@ -41,9 +41,7 @@
             </Border>
 
             <Button Content="Giriş Yap" Style="{StaticResource PrimaryButton}" Height="44" Margin="0,22,0,0"
-                    Command="{Binding LoginCommand}"
-                    CommandParameter="{Binding ElementName=PasswordBox, Path=Password}"
-                    IsDefault="True"/>
+                    Click="Login_Click" IsDefault="True"/>
 
             <Border Background="#F8FAFC" CornerRadius="6" Padding="12" Margin="0,24,0,0"
                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
