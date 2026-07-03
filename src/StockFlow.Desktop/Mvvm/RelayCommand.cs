@@ -45,6 +45,13 @@ public class AsyncRelayCommand : ICommand
         _isRunning = true;
         CommandManager.InvalidateRequerySuggested();
         try { await _execute(parameter); }
+        catch (Exception ex)
+        {
+            // async void içinden kaçan hata uygulamayı kapatır; burada yakalayıp gösteriyoruz.
+            System.Windows.MessageBox.Show(
+                "İşlem sırasında hata oluştu:\n\n" + ex.Message,
+                "Hata", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+        }
         finally
         {
             _isRunning = false;

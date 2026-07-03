@@ -20,6 +20,7 @@ public class ProductService : IProductService
 
     public async Task<IReadOnlyList<Product>> GetAllAsync()
         => await _db.Products
+            .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Supplier)
             .OrderBy(p => p.Name)
@@ -27,6 +28,7 @@ public class ProductService : IProductService
 
     public async Task<IReadOnlyList<Product>> GetCriticalAsync()
         => await _db.Products
+            .AsNoTracking()
             .Include(p => p.Category)
             .Where(p => p.Quantity <= p.CriticalLevel)
             .OrderBy(p => p.Quantity)
@@ -45,13 +47,28 @@ public class ProductService : IProductService
 
     public async Task<Result> UpdateAsync(Product product)
     {
-        var exists = await _db.Products.AnyAsync(p => p.Id == product.Id);
-        if (!exists) return Result.Fail("Ürün bulunamadı.");
+        // Kayıtlı entity'yi bulup alanları kopyala: dışarıdan gelen kopya doğrudan
+        // Update edilirse EF Core "aynı anahtar zaten izleniyor" hatası fırlatabilir.
+        var existing = await _db.Products.FirstOrDefaultAsync(p => p.Id == product.Id);
+        if (existing is null) return Result.Fail("Ürün bulunamadı.");
 
-        product.UpdatedAt = DateTime.Now;
-        _db.Products.Update(product);
+        if (await _db.Products.AnyAsync(p => p.SKU == product.SKU && p.Id != product.Id))
+            return Result.Fail($"'{product.SKU}' stok kodu başka bir üründe kullanılıyor.");
+
+        existing.SKU = product.SKU;
+        existing.Name = product.Name;
+        existing.Description = product.Description;
+        existing.Unit = product.Unit;
+        existing.PurchasePrice = product.PurchasePrice;
+        existing.SalePrice = product.SalePrice;
+        existing.Quantity = product.Quantity;
+        existing.CriticalLevel = product.CriticalLevel;
+        existing.CategoryId = product.CategoryId;
+        existing.SupplierId = product.SupplierId;
+        existing.UpdatedAt = DateTime.Now;
+
         await _db.SaveChangesAsync();
-        await _audit.LogAsync("Ürün Güncellendi", nameof(Product), $"{product.SKU} - {product.Name}");
+        await _audit.LogAsync("Ürün Güncellendi", nameof(Product), $"{existing.SKU} - {existing.Name}");
         return Result.Ok();
     }
 

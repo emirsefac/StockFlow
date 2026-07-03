@@ -17,6 +17,15 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        // Güvenlik ağı: yakalanmamış hatalar uygulamayı kapatmasın, kullanıcıya gösterilsin.
+        DispatcherUnhandledException += (_, args) =>
+        {
+            MessageBox.Show(
+                "Beklenmeyen bir hata oluştu:\n\n" + args.Exception.Message,
+                "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            args.Handled = true;
+        };
+
         var config = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", optional: false)

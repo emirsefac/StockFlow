@@ -70,6 +70,7 @@ public class StockService : IStockService
 
     public async Task<IReadOnlyList<StockMovement>> GetRecentMovementsAsync(int count = 100)
         => await _db.StockMovements
+            .AsNoTracking()
             .Include(m => m.Product)
             .Include(m => m.User)
             .OrderByDescending(m => m.CreatedAt)

@@ -33,6 +33,7 @@ public class AuditService : IAuditService
 
     public async Task<IReadOnlyList<AuditLog>> GetRecentAsync(int count = 200)
         => await _db.AuditLogs
+            .AsNoTracking()
             .OrderByDescending(x => x.CreatedAt)
             .Take(count)
             .ToListAsync();
