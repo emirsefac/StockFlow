@@ -1,0 +1,67 @@
+<UserControl x:Class="StockFlow.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock Text="Gösterge Paneli" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Depo durumunuza genel bakış" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,20"/>
+
+            <!-- İstatistik kartları -->
+            <UniformGrid Columns="5">
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Toplam Ürün" Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Stats.TotalProducts}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Kategori" Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Stats.TotalCategories}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Kritik Stok" Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Stats.CriticalStockCount}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Stok Değeri" Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Stats.TotalStockValue, StringFormat={}{0:N0} ₺}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Bugünkü Hareket" Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Stats.TodayMovements}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Kritik stok listesi -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="⚠️ Kritik Seviyedeki Ürünler" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Tüm ürünler kritik seviyenin üzerinde. 👍" Foreground="{StaticResource SuccessBrush}"
+                               Visibility="{Binding HasCritical, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+
+                    <DataGrid ItemsSource="{Binding CriticalProducts}"
+                              Visibility="{Binding HasCritical, Converter={StaticResource BoolToVis}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Stok Kodu" Binding="{Binding SKU}" Width="120"/>
+                            <DataGridTextColumn Header="Ürün" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Kategori" Binding="{Binding Category.Name}" Width="150"/>
+                            <DataGridTextColumn Header="Mevcut" Binding="{Binding Quantity}" Width="90"/>
+                            <DataGridTextColumn Header="Kritik Seviye" Binding="{Binding CriticalLevel}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
